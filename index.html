@@ -1,13 +1,5 @@
 <!doctype html>
-<html lang="de">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Reporterwerkstatt">
-<meta name="theme-color" content="#1f5fa8">
-<title>Reporterwerkstatt – Die Schülerzeitung</title>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Reporterwerkstatt"><meta name="theme-color" content="#1f5fa8"><title>Reporterwerkstatt – Die Schülerzeitung</title>
 <style>
 :root{--ink:#1c2733;--ink2:#51606f;--paper:#faf7f1;--card:#fff;--line:#e4ddd0;--accent:#1f5fa8;--accent2:#e8452c;--yellow:#ffc933;--green:#2e9a62;--r:18px;--sh:0 2px 10px #1c27331a;--tap:54px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -162,11 +154,8 @@ table.t{width:100%;border-collapse:collapse}table.t th,table.t td{padding:8px 10
 .print-root{display:none}
 @media print{body>*:not(.print-root){display:none!important}.print-root{display:block}.print-root svg{display:block;page-break-after:always}@page{margin:0}}
 
-</style>
-</head>
-<body>
+</style></head><body>
 <div id="app"><p style="padding:30px;font:18px system-ui">Die Reporterwerkstatt wird geladen …</p></div>
-<noscript><p style="padding:30px;font:18px system-ui">Diese Seite braucht JavaScript.</p></noscript>
 <script>
 
 /* ===== data.js ===== */
@@ -1384,7 +1373,7 @@ Ctl.field = (A,f,ch,ro)=>{
  const set=(path,v,typing)=>{ K.set(c,path,v); ch(path,typing); };
  switch(f.t){
  case 'text': return lab(f,h('input',Object.assign({type:'text',value:c[f.k]||'',placeholder:f.ph||'',maxlength:f.max||240,oninput:e=>set(f.k,e.target.value,true)},dis)));
- case 'long': { const ta=h('textarea',Object.assign({value:c[f.k]||'',placeholder:f.ph||'',rows:10,oninput:e=>{ set(f.k,e.target.value,true); cnt.textContent=wordCount(e.target.value)+' Wörter'; }},dis));
+ case 'long': { const ta=h('textarea',Object.assign({value:c[f.k]||'',placeholder:f.ph||'',rows:f.rows||10,oninput:e=>{ set(f.k,e.target.value,true); cnt.textContent=wordCount(e.target.value)+' Wörter'; }},dis));
    const cnt=h('span',{class:'muted small'},wordCount(c[f.k])+' Wörter');
    const ins=(txt)=>{ const s=ta.selectionStart||ta.value.length; const before=ta.value.slice(0,s), after=ta.value.slice(s); const pre=before&&!before.endsWith('\n')?'\n':''; ta.value=before+pre+txt+after; ta.focus(); const p=(before+pre+txt).length; ta.setSelectionRange(p,p); set(f.k,ta.value,true); cnt.textContent=wordCount(ta.value)+' Wörter'; };
    const tools=h('div',{class:'row',style:'margin:6px 0'},f.sub?h('button',Object.assign({class:'btn sm',type:'button',onclick:()=>ins('## ')},dis),'Zwischenüberschrift einfügen'):null,h('button',Object.assign({class:'btn sm',type:'button',onclick:()=>ins('')},dis),'Neuer Absatz'),cnt);
@@ -1811,7 +1800,7 @@ V.work=(id)=>{
  const drawPageSoon=debounce(drawPage,260);
  const drawBanner=()=>{ banner.innerHTML=''; const over=pages.some(pg=>pg.overflow||pg.needMore);
   if(ro) banner.appendChild(h('div',{class:'banner info'},'👀 Dieser Beitrag ist gerade '+a.status+'. Du kannst ihn ansehen'+(a.owner===S.profile&&a.status==='Zur Durchsicht'?' oder zurückholen (Schritt „Abgeben“).':'.')));
-  if(over&&!ro){ const canMore=slot.items.length===1&&a.kind==='text'&&(a.extra||0)<3; banner.appendChild(h('div',{class:'banner warn'},h('div',null,'📏 Dein Artikel ist ganz schön lang geworden! Möchtest du eine weitere Seite hinzufügen oder deinen Text etwas kürzen?'),h('div',{class:'row',style:'margin-top:8px'},canMore?h('button',{class:'btn primary sm',onclick:()=>{ a.extra=(a.extra||0)+1; commit(); touchA(); pageIdx=a.extra; drawPage(); }},'➕ Weitere Seite hinzufügen'):null,h('button',{class:'btn sm',onclick:()=>{ step=6; drawSteps(); drawPanel(); setTimeout(()=>{ const t=panel.querySelector('textarea'); t&&t.focus(); },50); }},'✂️ Text kürzen')))); }
+  if(over&&!ro){ const canMore=slot.items.length===1&&a.kind==='text'&&(a.extra||0)<3; banner.appendChild(h('div',{class:'banner warn'},h('div',null,'📏 Dein Artikel ist ganz schön lang geworden! Möchtest du eine weitere Seite hinzufügen oder deinen Text etwas kürzen?'),h('div',{class:'row',style:'margin-top:8px'},canMore?h('button',{class:'btn primary sm',onclick:()=>{ a.extra=(a.extra||0)+1; commit(); touchA(); pageIdx=a.extra; drawPage(); }},'➕ Weitere Seite hinzufügen'):null,h('button',{class:'btn sm',onclick:()=>{ step=6; drawSteps(); drawPanel(); setTimeout(()=>{ const t=panel.querySelector('[data-k="main"] textarea')||panel.querySelector('textarea'); t&&t.focus(); },50); }},'✂️ Text kürzen')))); }
   else if(!ro&&a.kind==='text'&&(a.extra||0)>0&&pages.length>(a.extra||0)&&!over){ const last=pages[pages.length-1]; if(last&&last.part>0) banner.appendChild(h('div',{class:'banner info'},'Die letzte Seite ist noch frei? Du kannst sie entfernen, wenn du sie nicht brauchst. ',h('button',{class:'btn sm',onclick:()=>{ a.extra=Math.max(0,(a.extra||0)-1); commit(); touchA(); drawPage(); }},'Seite entfernen'))); } };
  const focusField=(reg)=>{ const key=String(reg.path||'').split('.')[0]; const target=(key==='images')?7:(['headline','sub'].includes(key)?5:6); step=target; drawSteps(); drawPanel(); setTimeout(()=>{ const el=panel.querySelector('[data-k="'+key+'"]')||panel.querySelector('.field'); if(el){ el.scrollIntoView({block:'center',behavior:'smooth'}); const i=el.querySelector('input,textarea,button'); if(i&&key!=='images') i.focus(); } },60); };
 
@@ -1823,8 +1812,8 @@ V.work=(id)=>{
  canvas.append(h('div',{class:'row sp',style:'margin-bottom:6px'},h('span',{class:'chip',style:'background:'+th.color+'22'},th.icon+' '+(a.rubric||th.name)),statusBadge(a.status)),pageBox,tabs,toolbar,banner,h('div',{class:'small muted'},ro?'':'Tipp: Tippe auf die farbigen Felder in der Seite, um sie zu bearbeiten.'));
 
  /* Schritt-Zustände */
- const filled=()=>f.fields.some(fl=>!['headline','sub','author','images'].includes(fl.k)&&fl.t!=='select'&&(a.c[fl.k]&&(typeof a.c[fl.k]==='string'?a.c[fl.k].trim():Array.isArray(a.c[fl.k])?a.c[fl.k].some(x=>x&&(typeof x==='string'?x.trim():Object.values(x).some(v=>typeof v==='string'&&v.trim()))):true)));
- const chk=()=>D.checklists[a.kind]||D.checklists.base;
+ const filled=()=>(a.kind==='text'&&[a.c.intro,a.c.main,a.c.outro].some(x=>x&&x.trim()))||f.fields.some(fl=>!['headline','sub','author','images'].includes(fl.k)&&fl.t!=='select'&&(a.c[fl.k]&&(typeof a.c[fl.k]==='string'?a.c[fl.k].trim():Array.isArray(a.c[fl.k])?a.c[fl.k].some(x=>x&&(typeof x==='string'?x.trim():Object.values(x).some(v=>typeof v==='string'&&v.trim()))):true)));
+ const chk=()=>{ const l=D.checklists[a.kind]||D.checklists.base; return a.kind==='text'?l.concat(['Mein Text hat einen Einstieg, einen Hauptteil und einen Schluss.']):l; };
  const isDone=i=>({0:()=>!!(a.topicTitle||a.rubric||a.c.headline),1:()=>!!a.seen[1],2:()=>!!(a.notes.info&&a.notes.info.trim())||Object.values(a.notes.src).some(Boolean),3:()=>a.notes.qs.some(q=>q&&q.q),4:()=>!!a.seen[4],5:()=>!!(a.c.headline&&a.c.headline.trim()),6:()=>filled(),7:()=>(a.c.images||[]).some(x=>x&&x.id),8:()=>chk().every((t,k)=>a.check[k]),9:()=>!!a.seen[9],10:()=>!!(a.versions.length||a.seen[10]),11:()=>a.status!=='In Arbeit'&&a.status!=='Bitte überarbeiten'})[i]();
  const drawSteps=()=>{ stepsEl.innerHTML=''; STEPS.forEach(([ic,t],i)=>{ const done=isDone(i), sk=a.skip[i]; stepsEl.appendChild(h('button',{role:'tab','aria-selected':i===step,class:(i===step?'on ':'')+(done||sk?(sk&&!done?'skip':'done'):''),onclick:()=>{ step=i; STEP[id]=i; a.seen[i]=true; drawSteps(); drawPanel(); }},h('span',{class:'n'},done?'✓':String(i+1)),t)); }); const cur=stepsEl.querySelector('.on'); cur&&cur.scrollIntoView&&cur.scrollIntoView({inline:'center',block:'nearest'}); const n=STEPS.filter((_,i)=>isDone(i)||a.skip[i]).length; prog.firstChild.style.width=Math.round(n/12*100)+'%'; progT.textContent=n+' von 12 Schritten geschafft'; };
  const prog=h('div',{class:'progress'},h('i',{style:'width:0'})), progT=h('div',{class:'small muted',style:'margin:-4px 0 8px'});
@@ -1854,7 +1843,21 @@ V.work=(id)=>{
    list.length<2?h('p',{class:'small muted'},'Für diese Art von Beitrag gibt es nur eine Vorlage.'):null,
    h('h3',{style:'margin-top:16px'},'Farbvariante'),h('div',{class:'seg'},[[null,'Standard']].concat(pals.map(k=>[k,palNames[k]||k])).map(([k,t])=>h('button',{class:(a.variant||null)===k?'on':'',disabled:ro,onclick:()=>{ a.variant=k; commit(); touchA(); drawPage(); drawPanel(); }},t))),nav(4)); },
   5:()=>h('div',null,h('h2',null,'Überschrift schreiben'),p.help!==false?h('div',{class:'banner info'},'💡 Eine gute Überschrift macht neugierig, ist kurz und sagt, worum es geht. Zum Beispiel eine Frage oder etwas Überraschendes.'):null,f.fields.filter(x=>['headline','sub'].includes(x.k)).map(wrapField),nav(5)),
-  6:()=>{ const o=ordNow(); const body=f.fields.find(x=>x.k==='body'); return h('div',null,h('h2',null,'Beitrag erstellen'),p.help!==false&&body&&!ro&&o.start.length?h('details',{class:'fold',open:!(a.c.body&&a.c.body.trim())},h('summary',null,'✍️ So könntest du anfangen'),h('div',{class:'in'},o.start.map(s=>h('button',{class:'tapline',onclick:()=>{ const cur=a.c.body||''; a.c.body=(cur&&!cur.endsWith('\n')?cur+'\n':cur)+s+' '; commit(); touchA(); drawPage(); drawPanel(); setTimeout(()=>{ const t=panel.querySelector('textarea'); if(t){ t.focus(); t.setSelectionRange(t.value.length,t.value.length); } },30); }},'➕ '+s)))):null,
+  6:()=>{ const o=ordNow(); const body=f.fields.find(x=>x.k==='body'); const three=a.kind==='text'&&body;
+   if(three&&!('intro' in a.c)&&!('main' in a.c)&&!('outro' in a.c)){ a.c.intro=''; a.c.main=a.c.body||''; a.c.outro=''; }
+   const sync=()=>{ a.c.body=[a.c.intro,a.c.main,a.c.outro].map(x=>(x||'').trim()).filter(Boolean).join('\n'); };
+   const chS=(pth,typ)=>{ sync(); ch(pth,typ); };
+   const addTo=(k,txt)=>{ const cur=a.c[k]||''; a.c[k]=(cur&&!/\s$/.test(cur)?cur+' ':cur)+txt+' '; sync(); commit(); touchA(); drawPage(); drawPanel(); setTimeout(()=>{ const t=panel.querySelector('[data-k="'+k+'"] textarea'); if(t){ t.focus(); t.setSelectionRange(t.value.length,t.value.length); } },30); };
+   const part=(k,icon,title,what,tips,starts,ph,sub)=>{ const fe=Ctl.field(a,{t:'long',k,l:'Schreibe hier',ph,sub,rows:k==='main'?10:5},chS,ro); fe.dataset.k=k;
+    return h('div',{class:'card',style:'margin-bottom:12px;border-left:8px solid '+th.color},h('div',{style:'font-weight:800;font-size:1.05rem'},icon+' '+title),h('div',{class:'muted',style:'margin:2px 0 8px'},what),
+     p.help!==false?h('details',{class:'fold'},h('summary',null,'💡 Das gehört hierhin'),h('div',{class:'in'},h('ul',null,tips.map(x=>h('li',null,x))),!ro&&starts.length?h('div',null,h('div',{class:'small muted',style:'margin:6px 0 4px;font-weight:800'},'So könntest du anfangen (tippen zum Einfügen):'),starts.map(x=>h('button',{class:'tapline',onclick:()=>addTo(k,x)},'➕ '+x))):null)):null,fe); };
+   if(three){ const st=o.start||[];
+    return h('div',null,h('h2',null,'Beitrag erstellen'),h('div',{class:'banner info'},'Ein guter Text hat drei Teile: **Einstieg**, **Hauptteil** und **Schluss**. Schreibe sie nacheinander. Auf der Seite stehen sie später als ein durchgehender Text.'.replace(/\*\*/g,'')),
+     part('intro','🚪','Einstieg','Hier machst du neugierig und sagt, worum es geht.',['Worum geht es in deinem Beitrag?','Wer, wo, wann? (zwei bis drei Sätze reichen)','Ein spannender erster Satz oder eine Frage macht neugierig.'],st.slice(0,3).concat(['Heute berichte ich über …','Habt ihr euch schon mal gefragt, …?']).slice(0,4),'Zwei bis drei Sätze zum Einstieg …',false),
+     part('main','📖','Hauptteil','Hier erzählst du das Wichtigste der Reihe nach.',['Beantworte die W-Fragen: Was ist passiert? Wie war es? Warum?','Schreibe in der richtigen Reihenfolge, Schritt für Schritt.','Nimm Informationen aus deinen Notizen und Interviews.','Mit einer Zeile „## Überschrift“ machst du eine Zwischenüberschrift (Knopf unter dem Feld).'],st.slice(3).concat(['Zuerst …','Danach …','Besonders interessant war …','Ich habe andere Kinder gefragt …']).slice(0,5),'Hier kommt das Wichtigste …',true),
+     part('outro','🏁','Schluss','Hier rundest du alles ab.',['Fasse das Wichtigste in ein bis zwei Sätzen zusammen.','Sag, was du selbst denkst oder was dir am besten gefallen hat.','Du kannst auch einen Tipp geben oder auf Neues neugierig machen.'],['Zum Schluss möchte ich sagen, …','Mir hat am besten gefallen, …','Wenn du das auch ausprobieren möchtest, …'],'Ein bis zwei Sätze zum Schluss …',false),
+     f.fields.filter(x=>!['headline','sub','images','body'].includes(x.k)).map(wrapField),nav(6)); }
+   return h('div',null,h('h2',null,'Beitrag erstellen'),p.help!==false&&body&&!ro&&o.start.length?h('details',{class:'fold',open:!(a.c.body&&a.c.body.trim())},h('summary',null,'✍️ So könntest du anfangen'),h('div',{class:'in'},o.start.map(s=>h('button',{class:'tapline',onclick:()=>{ const cur=a.c.body||''; a.c.body=(cur&&!cur.endsWith('\n')?cur+'\n':cur)+s+' '; commit(); touchA(); drawPage(); drawPanel(); }},'➕ '+s)))):null,
    f.fields.filter(x=>!['headline','sub','images'].includes(x.k)).map(wrapField),nav(6)); },
   7:()=>{ const imgF=f.fields.find(x=>x.t==='images'); return h('div',null,h('h2',null,'Bilder und Zeichnungen'),h('div',{class:'banner info'},'📸 '+D.photoRule+' Bilder aus dem Internet darfst du nicht einfach nehmen.'),imgF?wrapField(imgF):h('p',null,'Für diese Art von Beitrag brauchst du keine Bilder.'),nav(7)); },
   8:()=>{ const list=chk(); const miss=(a.c.images||[]).filter(x=>x&&x.id&&!x.ok&&!x.id.startsWith('svg:')).length;
@@ -2010,6 +2013,4 @@ RV.data=()=>{ const file=h('input',{type:'file',accept:'.json',class:'hide',onch
  }catch(e){ console.error(e); a.innerHTML=''; a.appendChild(h('div',{style:'padding:30px;max-width:600px;margin:auto'},h('h1',null,'Hoppla!'),h('p',null,'Die Werkstatt konnte nicht gestartet werden: '+e.message),h('button',{class:'btn primary',onclick:()=>location.reload()},'Neu laden'))); }
 })();
 
-</script>
-</body>
-</html>
+</script></body></html>
