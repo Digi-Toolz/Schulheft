@@ -150,3 +150,12 @@ table.t{width:100%;border-collapse:collapse}table.t th,table.t td{padding:8px 10
 .soon{opacity:.55;position:relative}
 .print-root{display:none}
 @media print{body>*:not(.print-root){display:none!important}.print-root{display:block}.print-root svg{display:block;page-break-after:always}@page{margin:0}}
+
+/* AJ-Augenblick: Logo, Klassentiere */
+header.top .brand img.ajlogo{height:44px;width:auto;border-radius:8px}
+.herologo{height:150px;width:auto;border-radius:14px;background:#fff}
+.avb{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;font-size:1.25rem;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.15);vertical-align:middle}
+.avb.big{width:56px;height:56px;font-size:2rem}
+.tile.classtile.sel{outline:5px solid #f28c1b;outline-offset:2px}
+.colbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:104px;min-height:112px;border:3px solid #fff;border-radius:22px;color:#fff;font-size:2rem;font-weight:800;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.colbtn .cn{font-size:1.1rem}.colbtn .cs{font-size:.8rem;font-weight:600;opacity:.9}
