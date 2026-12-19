@@ -590,6 +590,7 @@ class Pg {
  path(d,o){ this.p.push(Object.assign({t:'path',d},o)); }
  line(x1,y1,x2,y2,o){ this.p.push(Object.assign({t:'line',x1,y1,x2,y2,stroke:LX.style().ink,sw:0.3},o)); }
  add(arr){ arr.forEach(a=>this.p.push(a)); }
+ tilt(fn,rot,cx,cy){ const s=this.p.length; fn(); for(let i=s;i<this.p.length;i++){ this.p[i].rot=rot; this.p[i].rc=[cx,cy]; } }
  region(x,y,w,h,path,type,label){ if(this.cx.mode==='work') this.reg.push({x,y,w,h,path,type,label}); }
  img(idx,r,o={}){
   const cx=this.cx, im=(cx.c.images||[])[idx];
@@ -637,10 +638,10 @@ LX.head = (B,y,o={})=>{
  const h=LX.val(cx,'headline'); const maxW=o.w||f.w;
  if(h.t){
   let size=(o.size||9.2), lines; const maxL=o.maxLines||3;
-  for(;size>=4.8;size-=0.4){ lines=LX.wrap(h.t,{size,w:LX.HW(),fam:LX.F('head')},maxW); if(lines.length<=maxL) break; }
+  for(;size>=4.8;size-=0.4){ lines=LX.wrap(h.t,{size,w:LX.HW(),fam:o.fam||LX.F('head')},maxW); if(lines.length<=maxL) break; }
   const lh=size*1.12; const top=yy;
-  lines.forEach((l,i)=>B.text(o.x||f.x,yy+(i+1)*lh-size*0.12,l,{size,w:LX.HW(),fam:LX.F('head'),fill:o.fill||(h.ph?'#9aa7b4':st.ink),anchor:o.anchor,op:h.ph?.9:1}));
-  yy+=lines.length*lh+1.6; if(!o.anchor&&!o.nowave){ B.path(LX.wave(o.x||f.x,(o.x||f.x)+Math.min(34,maxW),yy+0.4,0.8,3.4),{stroke:st.acc2,sw:0.9,fill:'none'}); yy+=2.6; } B.region(f.x,top,f.w,yy-top,'headline','text','Überschrift ändern');
+  lines.forEach((l,i)=>B.text(o.x||f.x,yy+(i+1)*lh-size*0.12,l,{size,w:LX.HW(),fam:o.fam||LX.F('head'),fill:o.fill||(h.ph?'#9aa7b4':st.ink),anchor:o.anchor,op:h.ph?.9:1}));
+  yy+=lines.length*lh+1.6; B.region(f.x,top,f.w,yy-top,'headline','text','Überschrift ändern');
  }
  const s=LX.val(cx,'sub'); if(s.t && !o.nosub){
   const sz=4.0, ls=LX.wrap(s.t,{size:sz,w:400,fam:LX.F('body')},maxW).slice(0,2), top=yy;
@@ -672,7 +673,7 @@ LX.extras = (B,area,o={})=>{
 /* ---- Anordnung Bild + Text (Bericht, Zwei Spalten, Freie Seite) ---- */
 LX.imgText = (B,y,o)=>{
  const cx=B.cx, f=cx.f, n=LX.nImg(cx,o.max||2), pos=cx.c.imagePos||o.pos||'top', blocks=LX.bodyBlocks(cx);
- const ex=LX.extras(B,{x:f.x,y,w:f.w,h:f.y+f.h-y}); const A=ex.area, g=3, side=(pos==='left'||pos==='right');
+ const ex=LX.extras(B,{x:f.x,y,w:f.w,h:f.y+f.h-y}); const A=ex.area, g=o.tilt?5:3, side=(pos==='left'||pos==='right');
  const mk=fr=>{
   let ir=null, tx=A.x,ty=A.y,tw=A.w,th=A.h, ncol=o.cols;
   if(n){
@@ -686,7 +687,7 @@ LX.imgText = (B,y,o)=>{
  let r=LX.fit(blocks,frs.map(mk),o.sizes||LX.SIZES_L);
  if(n&&!r.overflow&&!side){ let fr=frs[r.v]; for(let k=0;k<8;k++){ const f2=fr+0.04; if(f2>.64)break; const v2=mk(f2), t=LX.flow(blocks,v2.cols,r.size); if(!t.fits)break; fr=f2; r=Object.assign(t,{size:r.size,v:r.v,vr:v2}); } }
  const vr=r.vr;
- if(vr.ir){ LX.imgRects(n,vr.ir).forEach((rr,i)=>B.img(i,rr)); }
+ if(vr.ir){ LX.imgRects(n,vr.ir).forEach((rr,i)=>{ if(o.tilt){ const rot=(i%2?1:-1)*o.tilt*Math.min(1,60/rr.w), m=1.6; B.tilt(()=>{ B.rect(rr.x-m,rr.y-m,rr.w+2*m,rr.h+2*m,'#fff',{r:5.5,stroke:'#cfd6de',sw:.3}); B.img(i,rr,{r:3}); if(o.tape) B.rect(rr.x+rr.w/2-6,rr.y-3.6,12,4.8,'#ffd34d',{op:.85,r:.8}); },rot,rr.x+rr.w/2,rr.y+rr.h/2); } else B.img(i,rr); }); }
  B.add(r.placed); ex.draw(); LX.bodyRegion(B,vr.tx,vr.ty,vr.tw,vr.th);
  LX.addChip(B,o.max||2,f.x+f.w,y-6.5>f.y?y-6.5:f.y);
  return r;
@@ -694,6 +695,38 @@ LX.imgText = (B,y,o)=>{
 
 /* ---- Layout-Registry ---- */
 LX.def = (id,name,kind,fn,o={})=>{ LX.layouts[id]=Object.assign({id,name,kind,fn,max:0,half:false},o); LX.order.push(id); };
+
+/* ---- Freundliche Kopfzeile: bunter Aufkleber ---- */
+LX.lum=(hex)=>{ const n=parseInt(String(hex||'#2f7fc4').slice(1),16); return (0.299*(n>>16)+0.587*((n>>8)&255)+0.114*(n&255))/255; };
+LX.bubbleHead=(B,y,o={})=>{
+ const cx=B.cx,f=cx.f,col=cx.col||LX.style().accent, ink=LX.lum(col)>0.66?'#1c2733':'#fff', F=o.fam||LX.F('head'), kick=cx.rubric||cx.themeName;
+ const h=LX.val(cx,'headline'), s=LX.val(cx,'sub'), a=LX.val(cx,'author',cx.mode==='work'?'Dein Vorname':''); const pad=5, iw=f.w-2*pad;
+ let size=o.size||9.4, lines=[]; for(;size>=5;size-=0.4){ lines=h.t?LX.wrap(h.t,{size,w:LX.HW(),fam:F},iw):[]; if(lines.length<=3) break; }
+ const lh=size*1.14, sz=4, sl=s.t?LX.wrap(s.t,{size:sz,w:500,fam:LX.F('body')},iw).slice(0,2):[];
+ let hh=pad+(kick?5:0)+lines.length*lh+(sl.length?sl.length*sz*1.3+1.5:0)+(a.t?5.5:0)+pad-1; const top=y;
+ B.tilt(()=>{
+  B.rect(f.x,y,f.w,hh,col,{r:8});
+  let yy=y+pad;
+  if(kick){ B.text(f.x+pad,yy+2.6,kick.toUpperCase(),{size:3,w:800,fam:LX.F('head'),fill:ink,op:.85,sp:.3}); yy+=5; }
+  lines.forEach((l,i)=>B.text(f.x+pad,yy+(i+1)*lh-size*0.12,l,{size,w:LX.HW(),fam:F,fill:ink,op:h.ph?.7:1})); yy+=lines.length*lh;
+  if(sl.length){ yy+=1.5; sl.forEach((l,i)=>B.text(f.x+pad,yy+(i+1)*sz*1.3-0.6,l,{size:sz,w:500,fam:LX.F('body'),fill:ink,op:s.ph?.7:.95})); yy+=sl.length*sz*1.3; }
+  if(a.t){ B.text(f.x+pad,yy+4.4,'Von '+a.t,{size:3.4,w:800,fam:LX.F('head'),fill:ink,op:a.ph?.7:1}); }
+ },o.rot==null?-0.8:o.rot,f.x+f.w/2,y+hh/2);
+ B.region(f.x,top,f.w,hh*.62,'headline','text','Überschrift ändern'); if(sl.length||cx.mode==='work') B.region(f.x,top+hh*.62,f.w,hh*.22,'sub','text','Unterüberschrift'); B.region(f.x,top+hh*.84,Math.min(70,f.w),hh*.16,'author','text','Reportername');
+ return y+hh+4;
+};
+
+LX.def('bubble','Bunte Schlagzeile','text',(B)=>{ const y=LX.bubbleHead(B,B.cx.f.y); return LX.imgText(B,y,{cols:1,max:2,tilt:1.4}); },{half:true,max:2,icon:'🌈'});
+LX.def('polaroid','Foto-Geschichte','text',(B)=>{
+ const cx=B.cx,f=cx.f; const y=LX.bubbleHead(B,f.y,{rot:0.8,size:8.6}); return LX.imgText(B,y,{cols:1,max:3,pos:'left',tilt:3.2,tape:1});
+},{max:3,icon:'📸'});
+LX.def('notebook','Notizbuch-Seite','text',(B)=>{
+ const cx=B.cx,f=cx.f,st=LX.style();
+ B.rect(f.x-3.5,f.y-3,f.w+7,f.h+6,'#fffbe3',{r:8,stroke:cx.col,sw:.7,dash:'2 1.6'});
+ for(let k=0;k<5;k++) B.rect(f.x-3.5+f.w*.2+k*f.w*.15,f.y-5.2,3.4,5.4,cx.col,{r:1.7,op:.9});
+ const y=LX.head(B,f.y+3,{fam:LX.fonts.hand,size:10.4,maxLines:2,fill:cx.col});
+ return LX.imgText(B,y,{cols:1,max:2,pos:'right',tilt:3,tape:1});
+},{max:2,icon:'📒'});
 
 LX.def('classic','Klassischer Zeitungsartikel','text',(B)=>{ const y=LX.head(B,B.cx.f.y); return LX.imgText(B,y,{cols:1,max:2}); },{half:true,max:2,icon:'📰'});
 LX.def('twocol','Artikel mit zwei Textspalten','text',(B)=>{ const y=LX.head(B,B.cx.f.y); return LX.imgText(B,y,{cols:B.cx.f.h<120?2:2,max:2}); },{half:true,max:2,icon:'📑'});
@@ -1017,7 +1050,7 @@ LX.renderItem = (art, o)=>{
  const B=new Pg(cx); let res;
  if(o.cont) res=LX.cont(B); else res=lay.fn(B)||{fits:true,rest:[]};
  let p=B.p;
- if(cx.mode==='template'){ p=p.map(x=>{ if(x.t==='text') return Object.assign({},x,{fill:cx.col,op:.45}); if(x.t==='img') return {t:'rect',x:x.x,y:x.y,w:x.w,h:x.h,fill:cx.col,op:.14,r:x.r,stroke:cx.col,sw:.4,dash:'2 1.5'}; return x; }); }
+ if(cx.mode==='template'){ p=p.map(x=>{ if(x.t==='text') return Object.assign({},x,{fill:cx.col,op:.45}); if(x.t==='img') return {t:'rect',rot:x.rot,rc:x.rc,x:x.x,y:x.y,w:x.w,h:x.h,fill:cx.col,op:.14,r:x.r,stroke:cx.col,sw:.4,dash:'2 1.5'}; return x; }); }
  return {p,reg:B.reg,rest:res.rest&&res.rest.length&&!res.fits?res.rest:null,overflow:!!(res.overflow||(res.rest&&res.rest.length&&!res.fits))};
 };
 
@@ -1051,7 +1084,8 @@ IMG.cropRect = (meta,r,fx,fy,z,contain)=>{ const s=(contain?Math.min(r.w/meta.w,
 /* ---------- SVG ---------- */
 let _cid=0;
 const R3 = n=>Math.round(n*100)/100;
-function primSVG(p){
+function primSVG(p){ const s=primSVG0(p); if(!s||!p.rot) return s; const c=p.rc||[0,0]; return `<g transform="rotate(${p.rot} ${R3(c[0])} ${R3(c[1])})">${s}</g>`; }
+function primSVG0(p){
  const dash=p.dash?` stroke-dasharray="${p.dash}"`:'', op=p.op!=null&&p.op!==1?` opacity="${p.op}"`:'';
  if(p.t==='rect'){ const fill=p.fill&&p.fill!=='none'?p.fill:'none'; return `<rect x="${R3(p.x)}" y="${R3(p.y)}" width="${R3(p.w)}" height="${R3(p.h)}" rx="${p.r||0}" fill="${fill}"${op}${p.stroke?` stroke="${p.stroke}" stroke-width="${p.sw||.3}"`:''}${dash}/>`; }
  if(p.t==='text'){ if(!p.s) return ''; return `<text x="${R3(p.x)}" y="${R3(p.y)}" font-size="${R3(p.size)}" font-weight="${p.w||400}" font-family="${LX.esc(p.fam).replace(/&quot;/g,"'")}" fill="${p.fill}"${p.anchor?` text-anchor="${p.anchor}"`:''}${p.i?' font-style="italic"':''}${op}>${LX.esc(p.s)}</text>`; }
@@ -1071,7 +1105,7 @@ function pageSVG(pg,o={}){
 function rrect(c,x,y,w,h,r){ r=Math.min(r,w/2,h/2); c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
 function drawPrims(c,prims){
  for(const p of prims){
-  c.save(); if(p.op!=null) c.globalAlpha=p.op; c.setLineDash(p.dash?p.dash.split(' ').map(Number):[]);
+  c.save(); if(p.rot){ const q=p.rc||[0,0]; c.translate(q[0],q[1]); c.rotate(p.rot*Math.PI/180); c.translate(-q[0],-q[1]); } if(p.op!=null) c.globalAlpha=p.op; c.setLineDash(p.dash?p.dash.split(' ').map(Number):[]);
   if(p.t==='rect'){ rrect(c,p.x,p.y,p.w,p.h,p.r||0); if(p.fill&&p.fill!=='none'){ c.fillStyle=p.fill; c.fill(); } if(p.stroke){ c.lineWidth=p.sw||.3; c.strokeStyle=p.stroke; c.stroke(); } }
   else if(p.t==='text'){ if(p.s){ c.font=`${p.i?'italic ':''}${p.w||400} ${p.size*10}px ${p.fam}`; c.fillStyle=p.fill; c.textAlign=p.anchor==='middle'?'center':p.anchor==='end'?'right':'left'; c.textBaseline='alphabetic'; c.save(); c.scale(.1,.1); c.fillText(p.s,p.x*10,p.y*10); c.restore(); } }
   else if(p.t==='path'){ const P=new Path2D(p.d); if(p.fill&&p.fill!=='none'){ c.fillStyle=p.fill; c.fill(P); } if(p.stroke){ c.lineWidth=p.sw||.3; c.strokeStyle=p.stroke; c.lineJoin='round'; c.stroke(P); } }
@@ -1149,7 +1183,6 @@ PAGE.render = (S,issue,pageNo,mode,ctx)=>{
  if(!['cover','back'].includes(sysKind)){ const left=pageNo%2===0, st=LX.style(); const th=PAGE.theme(cfg,(arts[0]||{}).themeId||slot.themeId), tc=th.color||st.accent;
   out.p.push({t:'rect',x:4,y:4,w:140,h:202,fill:'none',r:8,stroke:tc,sw:.8,op:.55});
   [[8.5,8.5,1.5,tc],[13.5,6.8,.9,st.acc2],[6.8,13.5,.9,'#ffc933']].forEach(([x,y,r,c])=>[[x,y],[148-x,y],[x,210-y],[148-x,210-y]].forEach(([px,py])=>out.p.push({t:'rect',x:px-r,y:py-r,w:2*r,h:2*r,r:r,fill:c})));
-  out.p.push({t:'path',d:LX.wave(base.x,base.x+base.w,196.2,.9,4),stroke:tc,sw:.6,fill:'none',op:.7});
   const cxn=left?base.x+4:base.x+base.w-4;
   out.p.push({t:'rect',x:cxn-4.2,y:197.4,w:8.4,h:8.4,r:4.2,fill:tc});
   out.p.push({t:'text',x:cxn,y:203.3,s:String(pageNo),size:3.8,w:800,fam:LX.F('head'),fill:'#fff',anchor:'middle'});
