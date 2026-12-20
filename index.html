@@ -181,6 +181,13 @@ header.top .brand img.ajlogo{height:54px;background:none;border-radius:0}
 header.top .brand span{display:none}
 .herologo{height:120px;padding:8px 14px;box-sizing:content-box}
 
+/* Unterstützungsstufen: gleich breite Spalten, nichts abgeschnitten */
+.levelrow{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end;margin-bottom:12px}
+.levelrow .lvl{flex:1 1 340px;min-width:0}
+.levelrow .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.levelrow .seg button{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.15;font-size:clamp(.8rem,3.4vw,1.05rem);overflow-wrap:anywhere;hyphens:auto;-webkit-hyphens:auto;text-align:center;padding:8px 4px}
+.levelrow .helpchk{flex:0 0 auto}
+
 </style></head><body>
 <div id="app"><p style="padding:30px;font:18px system-ui">AJ Schülerzeitung wird geladen …</p></div>
 <script>
@@ -1639,7 +1646,9 @@ function frame(title,content,opts={}){
   opts.back?h('button',{class:'hb',onclick:()=>history.length>1?history.back():go('#/')},'← Zurück'):null,
   RED?h('button',{class:'hb',onclick:()=>go('#/red')},'🔓 Redaktion'):null,
   h('button',{class:'hb',onclick:()=>go('#/who'),'aria-label':'Wer bist du?'},p?avBadge(p):'👤',h('span',{class:'hidesm'},p?p.name:'Anmelden')));
- const main=h('main',null,content); const root=h('div',null,top,main); return root;
+ const main=h('main',null,content); const root=h('div',null,top,main);
+ try{ const t=(title||'').replace(/[^\p{L}\p{N} ]/gu,'').trim().toLowerCase(), hh=main.querySelector('h1'); if(t&&hh&&(hh.textContent||'').replace(/[^\p{L}\p{N} ]/gu,'').trim().toLowerCase().includes(t)) top.querySelector('.title').style.visibility='hidden'; }catch(e){}
+ return root;
 }
 function render(node){ const a=$app(); a.innerHTML=''; a.appendChild(node); window.scrollTo(0,0); }
 
@@ -1707,12 +1716,12 @@ V.theme=(id)=>{
 V.topic=(id)=>{
  const f=topicById(id); if(!f) return V.themes(); const {topic,th}=f; const p=me(); const level=p.level||'rep', help=p.help!==false;
  const guess=D.guessKind(topic.title,th.id); let ord=getOrder(topic,th,level);
- const body=h('div'); const levelSeg=h('div',{class:'seg'},D.levels.map(l=>h('button',{class:l.id===level?'on':'',title:l.d,onclick:()=>{ p.level=l.id; Store.touch(); route(); }},l.icon+' '+l.name)));
+ const body=h('div'); const levelSeg=h('div',{class:'seg'},D.levels.map(l=>h('button',{class:l.id===level?'on':'',title:l.d,onclick:()=>{ p.level=l.id; Store.touch(); route(); }},h('span',null,l.icon),h('span',null,l.name))));
  const lay=ord.lay.filter(x=>LX.layouts[x]&&!S.config.layoutsOff.includes(x));
  body.append(
   h('div',{class:'hero',style:'background:'+th.color},h('div',null,h('div',{class:'chip',style:'background:#fff3'},th.icon+' '+th.name),h('h1',{style:'margin-top:8px'},topic.title),h('p',null,'Dein Reporterauftrag')),h('button',{class:'btn',onclick:()=>go('#/theme/'+th.id)},'← '+th.name)),
   h('div',{class:'card',style:'font-size:1.15rem;font-weight:700;margin-bottom:12px'},'🎯 ',ord.task),
-  h('div',{class:'row sp',style:'margin-bottom:10px'},h('div',null,h('div',{class:'small muted',style:'font-weight:800;margin-bottom:4px'},'So viel Unterstützung möchte ich:'),levelSeg),h('label',{class:'check',style:'min-height:48px;margin:0'},h('input',{type:'checkbox',checked:help,onchange:e=>{ p.help=e.target.checked; Store.touch(); route(); }}),'Hilfen anzeigen')),
+  h('div',{class:'levelrow'},h('div',{class:'lvl'},h('div',{class:'small muted',style:'font-weight:800;margin-bottom:4px'},'So viel Unterstützung möchte ich:'),levelSeg),h('label',{class:'check helpchk',style:'min-height:48px;margin:0'},h('input',{type:'checkbox',checked:help,onchange:e=>{ p.help=e.target.checked; Store.touch(); route(); }}),'Hilfen anzeigen')),
   h('p',{class:'small muted'},D.levels.find(l=>l.id===level).d+' Du kannst jederzeit wechseln – das sagt nichts über dich aus.'));
  const fold=(ic,t,items,open,tap)=>items&&items.length?h('details',{class:'fold',open},h('summary',null,ic+' '+t),h('div',{class:'in'},tap?items.map(x=>h('div',{class:'tapline',style:'cursor:default'},x)):h('ul',null,items.map(x=>h('li',null,x))))):null;
  if(help){ body.append(fold('❓','Diese Fragen helfen dir',ord.q,true),fold('🔎','So kannst du Informationen sammeln',ord.src,true),fold('🎤','Mögliche Interviewfragen',ord.iv),fold('📷','Ideen für Fotos und Zeichnungen',ord.foto),fold('✍️','So könntest du anfangen',ord.start,false),ord.more.length?fold('⭐','Tipp für dich',ord.more,true):null);
