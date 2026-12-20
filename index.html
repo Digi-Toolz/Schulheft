@@ -188,6 +188,37 @@ header.top .brand span{display:none}
 .levelrow .seg button{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.15;font-size:clamp(.8rem,3.4vw,1.05rem);overflow-wrap:anywhere;hyphens:auto;-webkit-hyphens:auto;text-align:center;padding:8px 4px}
 .levelrow .helpchk{flex:0 0 auto}
 
+/* Anmeldung: ruhig und kompakt */
+.login{max-width:760px}
+.loginhint{margin:4px 2px 12px;font-size:1.05rem;color:#4a5b6b}
+.loginh{margin:18px 2px 0;font-size:1.05rem;font-weight:700;color:#2b3a4a}
+.classgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tile.classtile{flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;min-height:0!important;height:auto;padding:10px 14px;border-radius:20px;text-align:left}
+.tile.classtile .ic{font-size:1.9rem;line-height:1;margin:0}
+.tile.classtile .t{font-size:.95rem;font-weight:700;margin:0;line-height:1.15;overflow-wrap:anywhere}
+.colbtn .disc{width:64px;height:64px;border-width:6px;font-size:1.8rem}
+.colbtn{min-width:78px}.colbtn .cn{font-size:.95rem;font-weight:700}
+
+.tile.classtile .t{overflow-wrap:normal;word-break:normal;hyphens:manual;-webkit-hyphens:manual;font-size:.92rem}
+.colbtn{min-width:0;flex:1 1 56px;padding:4px 2px}.colbtn .disc{width:56px;height:56px;border-width:5px;font-size:1.6rem}
+
+/* Startseite: dezent und leicht */
+.greet{margin:2px 2px 10px;gap:10px}
+.greet h1{font-size:1.45rem;font-weight:700}
+.greet .avb.big{width:44px;height:44px;font-size:1.5rem;border-width:4px}
+.hometiles{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.tile.ht{flex-direction:row;align-items:center;gap:12px;min-height:0;padding:12px 14px;border-radius:18px;
+ background:color-mix(in srgb,var(--tc) 11%,#fff);color:#2b3a4a;font-weight:600;
+ box-shadow:none;border:1.5px solid color-mix(in srgb,var(--tc) 35%,#fff);border-left:6px solid var(--tc)}
+.tile.ht:active{transform:scale(.99);box-shadow:none}
+.tile.ht .ic{font-size:1.7rem;width:2.1rem;text-align:center;flex:none}
+.tile.ht .t{font-size:1.02rem;font-weight:700;line-height:1.15;display:block}
+.tile.ht .d{font-size:.84rem;font-weight:400;opacity:.8;display:block;margin-top:2px}
+.tile.ht{flex-wrap:wrap}
+@media(max-width:560px){.hometiles{grid-template-columns:1fr}.tile.ht .ic{font-size:1.7rem}}
+.tile.ht .tx{display:flex;flex-direction:column;min-width:0}
+.tile.ht{flex-wrap:nowrap}
+
 </style></head><body>
 <div id="app"><p style="padding:30px;font:18px system-ui">AJ Schülerzeitung wird geladen …</p></div>
 <script>
@@ -1674,11 +1705,10 @@ V.who=()=>{
     const mk=()=>{ const nm=(inp.value||'').trim(); if(!nm) return toast('Bitte tippe deinen Vornamen ein.'); const p={id:uid('p'),name:nm,avatar:(c.icon.startsWith('svg:')?'🌊':c.icon),cls:sel,color:col,colorName:cn,level:'rep',roles:[],doneMissions:[],savedMissions:[],acceptedMissions:[],notes:[],help:true,created:Date.now()}; S.profiles.push(p); login(p); };
     inp.addEventListener('keydown',e=>{ if(e.key==='Enter') mk(); });
     nameBox.append(h('div',{class:'card',style:'border:6px solid '+col+';margin-top:14px;max-width:460px'},h('div',{class:'row',style:'gap:12px;margin-bottom:8px'},h('span',{class:'avb big',style:'border-color:'+col},clsIcon(c.icon)),h('b',null,'Wie heißt du?')),inp,h('div',{style:'margin-top:12px'},h('button',{class:'btn primary',onclick:mk},'Los geht’s! ➜')),h('p',{class:'hint'},'Nur dein Vorname, kein Nachname.'))); inp.focus(); nameBox.scrollIntoView({behavior:'smooth',block:'nearest'}); }},h('span',{class:'disc'},clsIcon(c.icon)),h('span',{class:'cn'},ex?ex.name:'frei'),h('span',{class:'cs'},ex?'Das bin ich':'neu'));}));
-  area.append(h('h2',{style:'margin-top:18px'},'Wähle deine Farbe in der '+c.name),h('p',{class:'muted'},'Tippe auf einen freien Kreis (neu) oder auf deinen Namen.'),row,nameBox); };
- const grid=h('div',{class:'grid gauto'},cl.map(c=>h('button',{class:'tile classtile',style:'background:'+(c.color||'#2f7fc4')+';min-height:120px','data-c':c.id,onclick:e=>{ sel=c.id; grid.querySelectorAll('.classtile').forEach(b=>b.classList.toggle('sel',b.dataset.c===sel)); drawColors(); area.scrollIntoView({behavior:'smooth',block:'nearest'}); }},h('span',{class:'ic'},clsIcon(c.icon)),h('span',{class:'t'},c.name))));
- return frame('Wer bist du?',h('div',null,
-  h('div',{class:'hero'},h('div',null,h('h1',null,'Willkommen beim '+(S.config.paperName||'AJ Schülerzeitung')+'!'),h('p',null,'Tippe auf das Tier deiner Klasse und such dir dann deine Farbe aus.')),h('img',{class:'herologo',alt:'',src:IMG.getUrl('svg:ajd')})),
-  h('h2',null,'Meine Klasse'),grid,area));
+  area.append(h('h3',{class:'loginh'},'Deine Farbe in der '+c.name),h('p',{class:'muted',style:'margin:2px 0 8px'},'Tippe auf einen freien Kreis oder auf deinen Namen.'),row,nameBox); };
+ const grid=h('div',{class:'classgrid'},cl.map(c=>h('button',{class:'tile classtile',style:'background:'+(c.color||'#2f7fc4'),'data-c':c.id,onclick:e=>{ sel=c.id; grid.querySelectorAll('.classtile').forEach(b=>b.classList.toggle('sel',b.dataset.c===sel)); drawColors(); area.scrollIntoView({behavior:'smooth',block:'nearest'}); }},h('span',{class:'ic'},clsIcon(c.icon)),h('span',{class:'t'},c.name.replace(/klasse$/,'\u00ADklasse')))));
+ return frame('',h('div',{class:'login'},
+  h('p',{class:'loginhint'},'Tippe auf das Tier deiner Klasse.'),grid,area));
 };
 
 /* ----- Startseite ----- */
@@ -1693,7 +1723,7 @@ V.home=()=>{
  return frame('Startseite',h('div',null,
   h('div',{class:'greet'},p?avBadge(p,1):null,h('h1',null,'Hallo '+(p&&p.name?p.name:'Reporter')+'!')),open?h('div',{style:'margin:0 0 14px 4px'},h('button',{class:'btn',onclick:()=>go('#/work/'+open.id)},'✏️ Weiterschreiben: ',(open.c.headline||open.topicTitle||'Mein Beitrag').slice(0,32))):null,
   rework?h('div',{class:'banner warn'},'↩️ '+rework+' Beitrag/Beiträge möchten noch einmal überarbeitet werden. Schau in „Meine gespeicherten Beiträge“.'):null,
-  h('div',{class:'grid g4'},tiles.map(([ic,t,d,col,href])=>h('button',{class:'tile',style:'background:'+col,onclick:()=>go(href)},h('span',{class:'ic'},ic),h('span',{class:'t'},t),h('span',{class:'d'},d)))),
+  h('div',{class:'grid hometiles'},tiles.map(([ic,t,d,col,href])=>h('button',{class:'tile ht',style:'--tc:'+col,onclick:()=>go(href)},h('span',{class:'ic'},ic),h('span',{class:'tx'},h('span',{class:'t'},t),h('span',{class:'d'},d))))),
   h('div',{class:'row',style:'margin-top:22px'},h('button',{class:'btn',onclick:()=>go('#/read')},'📖 Zeitung lesen'),h('button',{class:'btn',onclick:()=>go('#/pass')},'🪪 Mein Reporterpass'),h('button',{class:'btn ghost',onclick:()=>go('#/red')},'🔒 Redaktion (für Erwachsene)'))));
 };
 
