@@ -1,5 +1,6 @@
 <!doctype html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="AJ Schülerzeitung"><meta name="theme-color" content="#1f5fa8"><title>AJ Schülerzeitung – Die Schülerzeitung</title>
+<html lang="de"><head>
+<meta name="color-scheme" content="light"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="AJ Schülerzeitung"><meta name="theme-color" content="#1f5fa8"><title>AJ Schülerzeitung – Die Schülerzeitung</title>
 <style>
 :root{--ink:#1c2733;--ink2:#51606f;--paper:#faf7f1;--card:#fff;--line:#e4ddd0;--accent:#1f5fa8;--accent2:#e8452c;--yellow:#ffc933;--green:#2e9a62;--r:18px;--sh:0 2px 10px #1c27331a;--tap:54px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -247,6 +248,15 @@ p.muted{font-size:.95rem;margin:.2em 0 .9em}
 .card[style*="1.15rem"]{font-size:1rem!important;font-weight:600!important}
 @media(max-width:560px){.row>.btn{flex:1 1 150px}}
 @media(max-width:560px){.row{align-items:stretch}}
+
+/* Zurück-Knopf, Gast-Knopf, ruhiger Hintergrund */
+body{background:color-mix(in srgb,var(--me,#faf7f1) 6%,#fbfaf7)}
+header.top .backbtn{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:#ffffff40;color:inherit;font-size:2rem;line-height:1;padding:0 0 4px;cursor:pointer;display:grid;place-items:center;font-weight:600}
+.guestrow{margin:18px 0 4px}
+.guestbtn{width:100%;display:grid;grid-template-columns:2.2rem 1fr;column-gap:12px;align-items:center;text-align:left;padding:10px 14px;border-radius:18px;border:1.5px dashed #8a9bab;background:#fff;color:#2b3a4a;cursor:pointer;font-weight:700}
+.guestbtn .ic{grid-row:1/3;font-size:1.6rem;text-align:center}
+.guestbtn .sm{font-weight:400;font-size:.84rem;opacity:.75}
+:root{color-scheme:light}html{background:#fbfaf7}
 
 </style></head><body>
 <div id="app"><p style="padding:30px;font:18px system-ui">AJ Schülerzeitung wird geladen …</p></div>
@@ -1178,7 +1188,6 @@ LX.head = (B,y,o={})=>{
   for(;size>=4.8;size-=0.4){ lines=LX.wrap(h.t,{size,w:LX.HW(),fam:o.fam||LX.F('head')},maxW); if(lines.length<=maxL) break; }
   const lh=size*1.12, top=yy, hx=o.x||f.x, fam=o.fam||LX.F('head');
   B.tilt(()=>lines.forEach((l,i)=>B.text(hx,yy+(i+1)*lh-size*0.12,l,{size,w:LX.HW(),fam,fill:o.fill||(h.ph?'#9aa7b4':st.ink),anchor:o.anchor,op:h.ph?.9:1})),-0.9,f.x+maxW/2,top+lines.length*lh/2);
-  if(!h.ph&&!o.anchor){ const lw=Math.min(maxW,LX.m(lines[lines.length-1],size,LX.HW(),fam)); B.tilt(()=>B.path(LX.markD(hx,hx+Math.max(14,lw*.9),top+lines.length*lh+.9,seed),{stroke:st.acc2,sw:1.2,op:.9}),-0.9,f.x+maxW/2,top+lines.length*lh/2); }
   yy+=lines.length*lh+3.4; B.region(f.x,top,f.w,yy-top,'headline','text','Überschrift ändern');
  }
  const s=LX.val(cx,'sub'); if(s.t && !o.nosub){
@@ -1380,7 +1389,7 @@ DB.clear = async()=>{ if(DB.ok){ await DB.tx('kv','readwrite',s=>s.clear()); awa
 const clone = o=>JSON.parse(JSON.stringify(o));
 const Store = {S:null,saveT:null,dirty:false,lastSaved:0,listeners:[]};
 Store.defaultConfig = ()=>({
- schoolName:'Arnold-Jansen-Schule', paperName:'AJ Schülerzeitung', logo:'svg:aj', classes:[{id:'k0',color:'#607d8b',name:'Waschbärenklasse',icon:'🦝'},{id:'k1',color:'#e8452c',name:'Pandaklasse',icon:'🐼'},{id:'k2',color:'#12a3a0',name:'Seepferdchenklasse',icon:'svg:seahorse'},{id:'k3',color:'#a8743a',name:'Otterklasse',icon:'🦦'},{id:'k4',color:'#3f9a4a',name:'Drachenklasse',icon:'🐉'},{id:'k5',color:'#7e4fb8',name:'Koalaklasse',icon:'🐨'},{id:'k6',color:'#f28c1b',name:'Fuchsklasse',icon:'🦊'},{id:'k7',color:'#2f7fc4',name:'Walklasse',icon:'🐋'}], motto:'Von Kindern. Für Kinder. Durch Kinderaugen.', palette:'bunt', fontPreset:'rund', pinHash:null,
+ schoolName:'Arnold-Jansen-Schule', paperName:'AJ Schülerzeitung', logo:'svg:aj', classes:[{id:'k0',color:'#607d8b',name:'Waschbär',icon:'🦝'},{id:'k1',color:'#e8452c',name:'Panda',icon:'🐼'},{id:'k2',color:'#12a3a0',name:'Seepferdchen',icon:'svg:seahorse'},{id:'k3',color:'#a8743a',name:'Otter',icon:'🦦'},{id:'k4',color:'#3f9a4a',name:'Drache',icon:'🐉'},{id:'k5',color:'#7e4fb8',name:'Koala',icon:'🐨'},{id:'k6',color:'#f28c1b',name:'Fuchs',icon:'🦊'},{id:'k7',color:'#2f7fc4',name:'Wal',icon:'🐋'}], motto:'Von Kindern. Für Kinder. Durch Kinderaugen.', palette:'bunt', fontPreset:'rund', pinHash:null,
  themes:D.themes.map(t=>({id:t.id,name:t.name,color:t.color,icon:t.icon,off:false,topics:t.topics.map((x,i)=>({id:t.id+'-'+i,title:x,off:false}))})),
  missions:D.missions.map(m=>({id:m.id,text:m.text,off:false})), layoutsOff:[], orderOverrides:{}, rubricsOff:[]
 });
@@ -1407,7 +1416,7 @@ Store.load = async()=>{
  if(raw){ try{ S=JSON.parse(raw); }catch(e){ S=null; } }
  if(!S){ S=Store.newState(); } Store.S=S;
  // Migration / Ergänzung fehlender Felder
- const dc=Store.defaultConfig(); S.config=Object.assign({},dc,S.config); if(!S.config._look2){ S.config._look2=1; S.config.palette='bunt'; S.config.fontPreset='rund'; } if(S.config.paperName==='AJ-'+'Augenblick') S.config.paperName='AJ Schülerzeitung'; S.config.classes.forEach((k,i)=>{ if(!k.color) k.color=['#607d8b', '#e8452c', '#12a3a0', '#a8743a', '#3f9a4a', '#7e4fb8', '#f28c1b', '#2f7fc4'][i%8]; }); if(S.config.paperName==='Die Reporterwerkstatt') S.config.paperName='AJ Schülerzeitung'; if(S.config.paperName==='AJ-Augenblick') S.config.paperName='AJ Schülerzeitung'; if(S.config.schoolName==='Unsere Grundschule') S.config.schoolName='Arnold-Jansen-Schule'; if(!S.config.logo&&!S.config._logoSet) S.config.logo='svg:aj'; S.profiles=S.profiles||[]; S.articles=S.articles||{}; S.issues=S.issues||[];
+ const dc=Store.defaultConfig(); S.config=Object.assign({},dc,S.config); if(!S.config._look2){ S.config._look2=1; S.config.palette='bunt'; S.config.fontPreset='rund'; } if(S.config.paperName==='AJ-'+'Augenblick') S.config.paperName='AJ Schülerzeitung'; S.config.classes.forEach((k,i)=>{ if(!k.color) k.color=['#607d8b', '#e8452c', '#12a3a0', '#a8743a', '#3f9a4a', '#7e4fb8', '#f28c1b', '#2f7fc4'][i%8]; }); if(!S.config._noKlasse){ S.config._noKlasse=1; const M={'Waschbärenklasse':'Waschbär','Pandaklasse':'Panda','Seepferdchenklasse':'Seepferdchen','Otterklasse':'Otter','Drachenklasse':'Drache','Koalaklasse':'Koala','Fuchsklasse':'Fuchs','Walklasse':'Wal'}; S.config.classes.forEach(k=>{ if(M[k.name]) k.name=M[k.name]; else k.name=String(k.name).replace(/[- ]?klasse$/i,'')||k.name; }); } if(S.config.paperName==='Die Reporterwerkstatt') S.config.paperName='AJ Schülerzeitung'; if(S.config.paperName==='AJ-Augenblick') S.config.paperName='AJ Schülerzeitung'; if(S.config.schoolName==='Unsere Grundschule') S.config.schoolName='Arnold-Jansen-Schule'; if(!S.config.logo&&!S.config._logoSet) S.config.logo='svg:aj'; S.profiles=S.profiles||[]; S.articles=S.articles||{}; S.issues=S.issues||[];
  if(!S.issues.length) Store.newIssue(S,{title:'Ausgabe 1',number:'01'});
  const imgs=await DB.allImages(); imgs.forEach(r=>IMG.fromBlob(r.blob,r.id,r.w,r.h));
  Store.apply(); return S;
@@ -1786,9 +1795,9 @@ const canEdit=a=>{ if(!a) return false; if(RED) return true; return a.owner===S.
 /* ----- Rahmen: Kopfzeile ----- */
 function frame(title,content,opts={}){
  const p=me(); (()=>{ const col=p&&p.color; const st=document.body.style; if(col){ const n=parseInt(col.slice(1),16),r=n>>16,g=(n>>8)&255,b=n&255; const lum=(0.299*r+0.587*g+0.114*b)/255; st.setProperty('--me',col); st.setProperty('--meink',lum>0.62?'#1c2733':'#fff'); } else { st.removeProperty('--me'); st.removeProperty('--meink'); } })(); const top=h('header',{class:'top'},
+  (()=>{ const hs=location.hash||'#/'; return /^#\/?$/.test(hs)||/^#\/who/.test(hs)?null:h('button',{class:'backbtn','aria-label':'Zurück',onclick:()=>(window.__nav||0)>1?history.back():go('#/')},'‹'); })(),
   h('button',{class:'brand',onclick:()=>go('#/'),'aria-label':'Zur Startseite'},h('img',{class:'ajlogo',alt:'',src:IMG.getUrl(p&&p.color&&LX.lum(p.color)>0.62?'svg:ajd':'svg:aj')}),h('span',null,S.config.paperName||'AJ Schülerzeitung')),
   h('div',{class:'title'},title||''),
-  opts.back?h('button',{class:'hb',onclick:()=>history.length>1?history.back():go('#/')},'← Zurück'):null,
   RED?h('button',{class:'hb',onclick:()=>go('#/red')},'🔓 Redaktion'):null,
   h('button',{class:'hb',onclick:()=>go('#/who'),'aria-label':'Wer bist du?'},p?avBadge(p):'👤',h('span',{class:'hidesm'},p?p.name:'Anmelden')));
  const main=h('main',null,content); const root=h('div',null,top,main);
@@ -1799,7 +1808,7 @@ function render(node){ const a=$app(); a.innerHTML=''; a.appendChild(node); wind
 
 /* ----- Router ----- */
 async function route(){
- if(!S) return; let [_,r,a,b]=(location.hash||'#/').split('/'); r=r||''; document.body.classList.remove('showregs');
+ window.__nav=(window.__nav||0)+1; if(!S) return; let [_,r,a,b]=(location.hash||'#/').split('/'); r=r||''; document.body.classList.remove('showregs');
  try{
   if(!me()&&!['who','help','red'].includes(r)&&!(r==='read'||r==='example')) return go('#/who');
   const f=V[r||'home']||V.home; const node=await f(decodeURIComponent(a||''),decodeURIComponent(b||'')); if(node) render(node);
@@ -1819,10 +1828,11 @@ V.who=()=>{
     const mk=()=>{ const nm=(inp.value||'').trim(); if(!nm) return toast('Bitte tippe deinen Vornamen ein.'); const p={id:uid('p'),name:nm,avatar:(c.icon.startsWith('svg:')?'🌊':c.icon),cls:sel,color:col,colorName:cn,level:'rep',roles:[],doneMissions:[],savedMissions:[],acceptedMissions:[],notes:[],help:true,created:Date.now()}; S.profiles.push(p); login(p); };
     inp.addEventListener('keydown',e=>{ if(e.key==='Enter') mk(); });
     nameBox.append(h('div',{class:'card',style:'border:6px solid '+col+';margin-top:14px;max-width:460px'},h('div',{class:'row',style:'gap:12px;margin-bottom:8px'},h('span',{class:'avb big',style:'border-color:'+col},clsIcon(c.icon)),h('b',null,'Wie heißt du?')),inp,h('div',{style:'margin-top:12px'},h('button',{class:'btn primary',onclick:mk},'Los geht’s! ➜')),h('p',{class:'hint'},'Nur dein Vorname, kein Nachname.'))); inp.focus(); nameBox.scrollIntoView({behavior:'smooth',block:'nearest'}); }},h('span',{class:'disc'},clsIcon(c.icon)),h('span',{class:'cn'},ex?ex.name:'frei'),h('span',{class:'cs'},ex?'Das bin ich':'neu'));}));
-  area.append(h('h3',{class:'loginh'},'Deine Farbe in der '+c.name),h('p',{class:'muted',style:'margin:2px 0 8px'},'Tippe auf einen freien Kreis oder auf deinen Namen.'),row,nameBox); };
- const grid=h('div',{class:'classgrid'},cl.map(c=>h('button',{class:'tile classtile',style:'background:'+(c.color||'#2f7fc4'),'data-c':c.id,onclick:e=>{ sel=c.id; grid.querySelectorAll('.classtile').forEach(b=>b.classList.toggle('sel',b.dataset.c===sel)); drawColors(); area.scrollIntoView({behavior:'smooth',block:'nearest'}); }},h('span',{class:'ic'},clsIcon(c.icon)),h('span',{class:'t'},c.name.replace(/klasse$/,'\u00ADklasse')))));
+  area.append(h('h3',{class:'loginh'},'Deine Farbe: '+c.name),h('p',{class:'muted',style:'margin:2px 0 8px'},'Tippe auf einen freien Kreis oder auf deinen Namen.'),row,nameBox); };
+ const grid=h('div',{class:'classgrid'},cl.map(c=>h('button',{class:'tile classtile',style:'background:'+(c.color||'#2f7fc4'),'data-c':c.id,onclick:e=>{ sel=c.id; grid.querySelectorAll('.classtile').forEach(b=>b.classList.toggle('sel',b.dataset.c===sel)); drawColors(); area.scrollIntoView({behavior:'smooth',block:'nearest'}); }},h('span',{class:'ic'},clsIcon(c.icon)),h('span',{class:'t'},c.name))));
  return frame('',h('div',{class:'login'},
-  h('p',{class:'loginhint'},'Tippe auf das Tier deiner Klasse.'),grid,area));
+  h('p',{class:'loginhint'},'Tippe auf dein Klassentier.'),grid,area,
+  h('div',{class:'guestrow'},h('button',{class:'guestbtn',onclick:()=>{ let g=S.profiles.find(p=>p.id==='guest'); if(!g){ g={id:'guest',name:'Gast',avatar:'👋',cls:null,color:'#5b7d99',colorName:'Gast',level:'rep',roles:[],doneMissions:[],savedMissions:[],acceptedMissions:[],notes:[],help:true,created:Date.now()}; S.profiles.push(g); } login(g); }},h('span',{class:'ic'},'👋'),h('span',null,'Gast / Lehrkraft / Mitarbeiter'),h('span',{class:'sm'},'Ohne Anmeldung hereinschauen')))));
 };
 
 /* ----- Startseite ----- */
