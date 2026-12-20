@@ -258,6 +258,21 @@ header.top .backbtn{flex:none;width:44px;height:44px;border-radius:50%;border:0;
 .guestbtn .sm{font-weight:400;font-size:.84rem;opacity:.75}
 :root{color-scheme:light}html{background:#fbfaf7}
 
+/* Startseite neu sortiert */
+.homewrap{display:flex;flex-direction:column;gap:14px}
+.tile.ht.hero1{padding:16px 18px;border-left-width:8px;background:color-mix(in srgb,var(--tc) 14%,#fff)}
+.tile.ht.hero1 .ic{font-size:2.3rem;width:2.8rem}
+.tile.ht.hero1 .t{font-size:1.25rem}
+.tile.ht.hero1 .d{font-size:.95rem}
+.startbox{background:#fff;border:1.5px solid var(--line);border-radius:22px;padding:12px 12px 14px}
+.startbox .boxh{font-size:.8rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6b7a89;margin:2px 4px 8px}
+.startbox .hometiles{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.minirow{display:flex;flex-wrap:wrap;gap:8px}
+.minichip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 14px;border-radius:999px;border:1.5px solid color-mix(in srgb,var(--tc) 40%,#fff);background:color-mix(in srgb,var(--tc) 9%,#fff);color:#2b3a4a;font-weight:600;font-size:.92rem;cursor:pointer}
+.minichip:active{transform:scale(.98)}
+body{min-height:100vh;min-height:100dvh}
+@media(min-width:700px){.startbox .hometiles{grid-template-columns:repeat(3,1fr)}}
+
 </style></head><body>
 <div id="app"><p style="padding:30px;font:18px system-ui">AJ Schülerzeitung wird geladen …</p></div>
 <script>
@@ -1847,7 +1862,12 @@ V.home=()=>{
  return frame('Startseite',h('div',null,
   h('div',{class:'greet'},p?avBadge(p,1):null,h('h1',null,'Hallo '+(p&&p.name?p.name:'Reporter')+'!')),open?h('div',{style:'margin:0 0 14px 4px'},h('button',{class:'btn',onclick:()=>go('#/work/'+open.id)},'✏️ Weiterschreiben: ',(open.c.headline||open.topicTitle||'Mein Beitrag').slice(0,32))):null,
   rework?h('div',{class:'banner warn'},'↩️ '+rework+' Beitrag/Beiträge möchten noch einmal überarbeitet werden. Schau in „Meine gespeicherten Beiträge“.'):null,
-  h('div',{class:'grid hometiles'},tiles.map(([ic,t,d,col,href])=>h('button',{class:'tile ht',style:'--tc:'+col,onclick:()=>go(href)},h('span',{class:'ic'},ic),h('span',{class:'tx'},h('span',{class:'t'},t),h('span',{class:'d'},d))))),
+  (()=>{ const T={}; tiles.forEach(t=>T[t[4]]=t);
+   const big=(href,cls)=>{ const [ic,t,d,col]=T[href]; return h('button',{class:'tile ht '+(cls||''),style:'--tc:'+col,onclick:()=>go(href)},h('span',{class:'ic'},ic),h('span',{class:'tx'},h('span',{class:'t'},t),h('span',{class:'d'},d))); };
+   const chip=(href,label)=>{ const [ic,,,col]=T[href]; return h('button',{class:'minichip',style:'--tc:'+col,onclick:()=>go(href)},h('span',null,ic),label); };
+   return h('div',{class:'homewrap'},big('#/paper','hero1'),
+    h('div',{class:'startbox'},h('div',{class:'boxh'},'Loslegen'),h('div',{class:'grid hometiles'},big('#/themes'),big('#/layouts'),big('#/tools'))),
+    h('div',{class:'minirow'},chip('#/mine','Meine Beiträge'),chip('#/example','Beispielzeitung'),chip('#/mission','Reporter-Mission'),chip('#/help','Hilfe'))); })(),
   h('div',{class:'row',style:'margin-top:22px'},h('button',{class:'btn',onclick:()=>go('#/read')},'📖 Zeitung lesen'),h('button',{class:'btn',onclick:()=>go('#/pass')},'🪪 Mein Reporterpass'),h('button',{class:'btn ghost',onclick:()=>go('#/red')},'🔒 Redaktion (für Erwachsene)'))));
 };
 
